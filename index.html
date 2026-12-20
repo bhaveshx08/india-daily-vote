@@ -1,9 +1,16 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>India Daily Vote</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#111827"><style>body{margin:0;font-family:system-ui;background:#111827;color:#fff;display:flex;min-height:100vh;align-items:center;justify-content:center}main{width:min(92vw,480px);text-align:center}h1{font-size:28px}.q{font-size:24px;margin:28px 0}button{width:100%;padding:20px;margin:10px 0;border:0;border-radius:16px;font-size:20px;font-weight:700}.a{background:#f97316;color:#fff}.b{background:#22c55e;color:#fff}.share{background:#fff;color:#111}#result{font-size:18px;margin:18px 0}</style></head><body><main><h1>🇮🇳 India Daily Vote</h1><div class="q" id="q"></div><button class="a" id="a"></button><button class="b" id="b"></button><div id="result"></div><button class="share" id="share">Friends ki share chey</button></main><script>
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>India Daily Vote</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#111827"><style>body{margin:0;font-family:system-ui;background:#111827;color:#fff;display:flex;min-height:100vh;align-items:center;justify-content:center}main{width:min(92vw,480px);text-align:center}button{width:100%;padding:20px;margin:10px 0;border:0;border-radius:16px;font-size:20px;font-weight:700}.a{background:#f97316;color:#fff}.b{background:#22c55e;color:#fff}.share{background:#fff;color:#111}.q{font-size:24px;margin:28px 0}#result{font-size:20px;margin:18px 0;line-height:1.6}</style></head><body><main><h1>🇮🇳 India Daily Vote</h1><div class="q" id="q"></div><button class="a" id="a"></button><button class="b" id="b"></button><div id="result">Loading votes...</div><button class="share" id="share">Friends ki share chey</button></main>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getDatabase,ref,onValue,runTransaction} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+const firebaseConfig={apiKey:"AIzaSyDswOsGAScBoU3I1OKYbZicLxzpNl5vPi4",authDomain:"india-daily-vote.firebaseapp.com",databaseURL:"https://india-daily-vote-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"india-daily-vote",appId:"1:834469350333:web:ce4b8bf30cb958c73220d4"};
+const db=getDatabase(initializeApp(firebaseConfig));
 const qs=[["Chai with biscuit aa? Coffee with toast aa?","Chai + Biscuit","Coffee + Toast"],["Biryani aa? Meals aa?","Biryani","Meals"],["Love marriage aa? Arranged aa?","Love","Arranged"],["Village life aa? City life aa?","Village","City"],["Morning person aa? Night person aa?","Morning","Night"],["Cricket aa? Cinema aa?","Cricket","Cinema"],["Online class aa? College class aa?","Online","College"]];
-const day=Math.floor(Date.now()/86400000); const item=qs[day%qs.length];
-q.textContent=item[0]; a.textContent=item[1]; b.textContent=item[2];
-function vote(x){localStorage.setItem('vote-'+day,x);result.textContent='Nuvvu vote vesav: '+item[x];}
-a.onclick=()=>vote(1); b.onclick=()=>vote(2);
-share.onclick=async()=>{const text='Vote vey ra, ledante mee side odipoyindi ani nene fix ayipotha 😂 '+location.href; if(navigator.share) await navigator.share({title:'India Daily Vote',text,url:location.href}); else {await navigator.clipboard.writeText(text); alert('Copy ayindi');}};
-if('serviceWorker' in navigator) navigator.serviceWorker.register('service-worker.js');
+const day=Math.floor(Date.now()/86400000);const item=qs[day%qs.length];
+q.textContent=item[0];a.textContent=item[1];b.textContent=item[2];
+const voteRef=ref(db,'dailyVote/'+day);
+onValue(voteRef,s=>{const v=s.val()||{a:0,b:0};const t=(v.a||0)+(v.b||0);const pa=t?Math.round(v.a/t*100):0;const pb=t?100-pa:0;result.innerHTML=item[1]+': '+pa+'%<br>'+item[2]+': '+pb+'%<br>Total votes: '+t;});
+function vote(k){if(localStorage.getItem('voted-'+day)){alert('Nuvvu already vote vesav');return;}localStorage.setItem('voted-'+day,k);runTransaction(ref(db,'dailyVote/'+day+'/'+k),x=>(x||0)+1);}
+a.onclick=()=>vote('a');b.onclick=()=>vote('b');
+share.onclick=async()=>{const text='Vote vey ra, ledante mee side odipoyindi ani nene fix ayipotha 😂 '+location.href;if(navigator.share)await navigator.share({title:'India Daily Vote',text,url:location.href});else{await navigator.clipboard.writeText(text);alert('Copy ayindi');}};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('service-worker.js');
 </script></body></html>
